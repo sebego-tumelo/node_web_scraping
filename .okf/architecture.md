@@ -24,9 +24,9 @@ The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lotter
 ## High-Level Data Flow
 
 1.  **Ingestion (Scraping)**:
-    - Triggered on server startup and via a daily cron job (midnight).
-    - Can also be triggered manually via POST `/api/scrape`.
-    - `scrapeDailyLotto()` launches a headless Chromium browser using Playwright.
+    - Triggered on server startup (Full scrape if database is empty, otherwise incremental) and daily via cron (incremental).
+    - Can be triggered manually via POST `/api/scrape` (incremental by default).
+    - Uses Axios for HTTP requests and Cheerio for DOM parsing.
     - Navigates to `https://nextdrawlogic.com/results/daily-lotto/history/`.
     - Parses tables using Cheerio.
     - Extracts `drawDate`, `winningNumbers`, `topPrize`, `winners`, `details`.
