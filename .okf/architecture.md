@@ -17,7 +17,7 @@ The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lotter
 
 - **Runtime**: Node.js (ES Modules)
 - **Framework**: Express.js
-- **Scraping**: Playwright (for automation/browser interaction) & Cheerio (for DOM parsing)
+- **Scraping**: Axios (HTTP requests) & Cheerio (DOM parsing) - *Chosen over Playwright to minimize resource usage for Render free tier deployment.*
 - **Database**: MongoDB (via Mongoose ODM)
 - **Scheduling**: `node-cron` for automated tasks
 
