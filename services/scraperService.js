@@ -6,15 +6,16 @@ import { normalizeText, extractWinningNumbers } from '../utils/scraperHelpers.js
 const BASE_URL = 'https://nextdrawlogic.com/results/daily-lotto/history/';
 const MAX_PAGES = 31;
 
-export const scrapeDailyLotto = async () => {
-  console.log(`[Scraper] Starting scraper with Axios...`);
+export const scrapeDailyLotto = async (isFullScrape = false) => {
+  console.log(`[Scraper] Starting scraper (fullScrape: ${isFullScrape})...`);
 
   const records = [];
   let currentUrl = BASE_URL;
+  const maxPages = isFullScrape ? MAX_PAGES : 1;
 
   try {
-    for (let pageNum = 1; pageNum <= MAX_PAGES; pageNum++) {
-      console.log(`[Scraper] Scraping page ${pageNum} of ${MAX_PAGES}...`);
+    for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
+      console.log(`[Scraper] Scraping page ${pageNum} of ${maxPages}...`);
       
       const { data: html } = await axios.get(currentUrl);
       const $ = cheerio.load(html);
