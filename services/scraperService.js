@@ -51,11 +51,7 @@ export const scrapeDailyLotto = async (isFullScrape = false) => {
             if (rowData['Draw Date']) {
               records.push({
                 drawDate: rowData['Draw Date'],
-                winningNumbers: rowData['winningNumbers'] || [],
-                winningNumbersRaw: rowData['winningNumbersRaw'] || '',
-                topPrize: rowData['Top Prize'] || '',
-                winners: rowData['Winners'] || '',
-                details: rowData['Details'] || ''
+                winningNumbers: rowData['winningNumbers'] || []
               });
             }
           });
