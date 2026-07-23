@@ -1,0 +1,30 @@
+---
+type: concept
+---
+
+# Architecture
+
+The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lottery data, stores it in MongoDB, and exposes an API to retrieve the data.
+
+## Technology Stack
+
+- **Runtime**: Node.js (ES Modules)
+- **Framework**: Express.js
+- **Scraping**: Playwright (for automation/browser interaction) & Cheerio (for DOM parsing)
+- **Database**: MongoDB (via Mongoose ODM)
+- **Scheduling**: `node-cron` for automated tasks
+
+## High-Level Data Flow
+
+1.  **Ingestion (Scraping)**:
+    - Triggered on server startup and via a daily cron job (midnight).
+    - Can also be triggered manually via POST `/api/scrape`.
+    - `scrapeDailyLotto()` launches a headless Chromium browser using Playwright.
+    - Navigates to `https://nextdrawlogic.com/results/daily-lotto/history/`.
+    - Parses tables using Cheerio.
+    - Extracts `drawDate`, `winningNumbers`, `topPrize`, `winners`, `details`.
+2.  **Persistence**:
+    - Data is bulk-upserted into MongoDB using `DrawResult.bulkWrite()`. The `drawDate` is used as a unique key for upsert operations.
+3.  **API**:
+    - GET `/api/results`: Retrieves all results, sorted by `drawDate` descending.
+    - POST `/api/scrape`: Initiates an asynchronous scraping process.
