@@ -29,12 +29,19 @@ try {
   });
 
   // Run initial scrape on server launch
-  scrapeDailyLotto();
+  const count = await DrawResult.countDocuments();
+  if (count === 0) {
+    console.log('[Startup] No records found, performing full scrape.');
+    await scrapeDailyLotto(true);
+  } else {
+    console.log('[Startup] Records found, performing incremental scrape.');
+    await scrapeDailyLotto(false);
+  }
 
   // Schedule automated scrape every night at midnight (00:00)
   cron.schedule('0 0 * * *', () => {
     console.log('[Cron] Running scheduled daily lotto scrape...');
-    scrapeDailyLotto();
+    scrapeDailyLotto(false);
   });
 } catch (err) {
   console.error('Initialization error:', err);
