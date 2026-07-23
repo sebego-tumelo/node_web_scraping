@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import axios from 'axios';
 import * as cheerio from 'cheerio';
 import DrawResult from '../models/DrawResult.js';
 import { normalizeText, extractWinningNumbers } from '../utils/scraperHelpers.js';
@@ -7,29 +7,16 @@ const BASE_URL = 'https://nextdrawlogic.com/results/daily-lotto/history/';
 const MAX_PAGES = 31;
 
 export const scrapeDailyLotto = async () => {
-  console.log(`[Scraper] Launching browser engine...`);
-  
-  const browser = await chromium.launch({
-    headless: true,
-    args: ['--disable-dev-shm-usage', '--no-sandbox', '--disable-setuid-sandbox']
-  });
-
-  const context = await browser.newContext();
-  const page = await context.newPage();
+  console.log(`[Scraper] Starting scraper with Axios...`);
 
   const records = [];
+  let currentUrl = BASE_URL;
 
   try {
-    console.log(`[Scraper] Navigating to ${BASE_URL}`);
-    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-
-    let pageNum = 1;
-
-    while (pageNum <= MAX_PAGES) {
+    for (let pageNum = 1; pageNum <= MAX_PAGES; pageNum++) {
       console.log(`[Scraper] Scraping page ${pageNum} of ${MAX_PAGES}...`);
-
-      await page.waitForSelector('table', { timeout: 15000 });
-      const html = await page.content();
+      
+      const { data: html } = await axios.get(currentUrl);
       const $ = cheerio.load(html);
 
       const $table = $('table');
@@ -74,33 +61,21 @@ export const scrapeDailyLotto = async () => {
         }
       }
 
-      if (pageNum >= MAX_PAGES) {
-        console.log(`[Scraper] Target limit of ${MAX_PAGES} pages reached.`);
-        break;
-      }
+      // Handle Pagination
+      const nextButton = $("a.next, .pagination-next, a:has-text('Next'), a:has-text('›'), a:has-text('>')").first();
+      const nextUrl = nextButton.attr('href');
 
-      const nextButton = page.locator("a.next, .pagination-next, a:has-text('Next'), a:has-text('›'), a:has-text('>')").first();
-
-      if (await nextButton.isVisible()) {
-        try {
-          await nextButton.scrollIntoViewIfNeeded();
-          await nextButton.click();
-          await page.waitForLoadState('networkidle');
-          await page.waitForTimeout(1500);
-          pageNum++;
-        } catch (err) {
-          console.error(`[Scraper] Pagination error at page ${pageNum}:`, err.message);
-          break;
-        }
+      if (nextUrl && pageNum < MAX_PAGES) {
+        // Handle relative URLs if necessary
+        currentUrl = nextUrl.startsWith('http') ? nextUrl : new URL(nextUrl, BASE_URL).href;
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Respectful delay
       } else {
-        console.log('[Scraper] No more visible "Next" page buttons found.');
+        console.log('[Scraper] No more pages or reached limit.');
         break;
       }
     }
   } catch (err) {
     console.error('[Scraper] Exception during scrape:', err.message);
-  } finally {
-    await browser.close();
   }
 
   if (records.length > 0) {
