@@ -1,12 +1,8 @@
 import mongoose from 'mongoose';
 
 const drawResultSchema = new mongoose.Schema({
-  drawDate: { type: String, required: true, unique: true }, // Format: "YYYY-MM-DD" or raw Date String
-  winningNumbers: { type: [Number], default: [] },          // Array of integers e.g., [4, 12, 19, 25, 33]
-  winningNumbersRaw: { type: String, default: '' },         // Text e.g., "4 12 19 25 33"
-  topPrize: { type: String, default: '' },
-  winners: { type: String, default: '' },
-  details: { type: String, default: '' },
+  drawDate: { type: String, required: true, unique: true }, // Format: "YYYY-MM-DD"
+  winningNumbers: { type: [Number], default: [] },          // Array of integers
   updatedAt: { type: Date, default: Date.now }
 });
 
