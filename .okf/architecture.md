@@ -6,6 +6,13 @@ type: concept
 
 The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lottery data, stores it in MongoDB, and exposes an API to retrieve the data.
 
+## Project Structure
+- `models/`: Database schemas.
+- `services/`: Business logic (scraping).
+- `routes/`: API endpoint definitions.
+- `utils/`: Helper functions.
+- `server.js`: Application entry point.
+
 ## Technology Stack
 
 - **Runtime**: Node.js (ES Modules)
