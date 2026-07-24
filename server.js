@@ -1,11 +1,11 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import mongoose from 'mongoose';
 import cron from 'node-cron';
-import dotenv from 'dotenv';
 import apiRoutes from './routes/api.js';
 import { scrapeDailyLotto } from './services/scraperService.js';
-
-dotenv.config();
 
 const app = express();
 app.use(express.json());
