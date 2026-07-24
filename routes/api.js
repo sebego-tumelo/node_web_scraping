@@ -9,6 +9,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 // Get all scraped lotto results
 router.get('/results', async (req, res) => {
+  console.log('[API] Fetching all lotto results...');
   try {
     const results = await DrawResult.find().sort({ drawDate: -1 });
     res.json({ success: true, count: results.length, data: results });

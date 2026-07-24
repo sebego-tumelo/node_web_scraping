@@ -13,8 +13,7 @@ export const processTextFile = async (fileBuffer) => {
   { "drawDate": "YYYY-MM-DD", "winningNumbers": [number] }. 
   If no results found, return an empty array [].
   Text: ${textContent}`;
-  console.log('URL:', OLLAMA_URL);
-  console.log('OLLAMA_URL:', process.env.OLLAMA_CLOUD_URL);
+  
   const response = await axios.post(OLLAMA_URL, {
     model: MODEL_NAME,
     prompt: prompt,
@@ -27,6 +26,7 @@ export const processTextFile = async (fileBuffer) => {
     }
   });
 
+  console.log('[AI] Raw response data:', JSON.stringify(response.data, null, 2));    
   const extractedData = JSON.parse(response.data.response);
   
   // Bulk Upsert
