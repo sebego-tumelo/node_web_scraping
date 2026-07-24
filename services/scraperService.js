@@ -6,7 +6,7 @@ import { normalizeText, extractWinningNumbers } from '../utils/scraperHelpers.js
 const BASE_URL = 'https://nextdrawlogic.com/results/daily-lotto/history/';
 const MAX_PAGES = 31;
 
-export const scrapePage = async (url) => {
+export const scrapePage = async (url = BASE_URL) => {
   console.log(`[Scraper] Scraping page ${url}...`);
 
   try {
