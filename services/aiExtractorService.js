@@ -1,10 +1,11 @@
 import axios from 'axios';
 import DrawResult from '../models/DrawResult.js';
 
-const OLLAMA_URL = process.env.OLLAMA_CLOUD_URL;
-const MODEL_NAME = 'gemma4-31b'; // Using the specific model name requested
+// Remove the constant assignment at the top
+const MODEL_NAME = 'gemma4-31b';
 
 export const processTextFile = async (fileBuffer) => {
+  const OLLAMA_URL = process.env.OLLAMA_CLOUD_URL; // Read directly here
   const textContent = fileBuffer.toString('utf-8');
   
   const prompt = `Extract lottery results from the following text. 
@@ -12,6 +13,8 @@ export const processTextFile = async (fileBuffer) => {
   { "drawDate": "YYYY-MM-DD", "winningNumbers": [number] }. 
   If no results found, return an empty array [].
   Text: ${textContent}`;
+  console.log('URL:', OLLAMA_URL);
+  console.log('OLLAMA_URL:', process.env.OLLAMA_CLOUD_URL);
   const response = await axios.post(OLLAMA_URL, {
     model: MODEL_NAME,
     prompt: prompt,
