@@ -1,10 +1,10 @@
-import axios from 'axios';
+import { SCRAPER_CONFIG } from '../config/scraperConfig.js';
 import * as cheerio from 'cheerio';
 import DrawResult from '../models/DrawResult.js';
 import { normalizeText, extractWinningNumbers } from '../utils/scraperHelpers.js';
 
 const BASE_URL = 'https://nextdrawlogic.com/results/daily-lotto/history/';
-const MAX_PAGES = 31;
+const MAX_PAGES = 1;
 
 export const scrapePage = async (url = BASE_URL) => {
   console.log(`[Scraper] Scraping page ${url}...`);
@@ -18,8 +18,13 @@ export const scrapePage = async (url = BASE_URL) => {
     const $ = cheerio.load(html);
     const records = [];
 
-    const $table = $('table');
-    if ($table.length) {
+    const $tableContainer = $(SCRAPER_CONFIG.selectors.dailyLottoTable);
+    if (!$tableContainer.length) {
+      console.warn('[Scraper] Could not find Daily Lotto table using selector:', SCRAPER_CONFIG.selectors.dailyLottoTable);
+      return { records: [], nextUrl: null };
+    }
+
+    const $table = $tableContainer.is('table') ? $tableContainer : $tableContainer.find('table');
       const $rows = $table.find('tr');
 
       if ($rows.length > 0) {
