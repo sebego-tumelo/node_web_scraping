@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { SCRAPER_CONFIG } from '../config/scraperConfig.js';
 import * as cheerio from 'cheerio';
 import DrawResult from '../models/DrawResult.js';
@@ -25,40 +26,39 @@ export const scrapePage = async (url = BASE_URL) => {
     }
 
     const $table = $tableContainer.is('table') ? $tableContainer : $tableContainer.find('table');
-      const $rows = $table.find('tr');
+    const $rows = $table.find('tr');
 
-      if ($rows.length > 0) {
-        const headers = [];
-        $rows.eq(0).find('th, td').each((_, cell) => {
-          headers.push(normalizeText($(cell).text()));
-        });
+    if ($rows.length > 0) {
+      const headers = [];
+      $rows.eq(0).find('th, td').each((_, cell) => {
+        headers.push(normalizeText($(cell).text()));
+      });
 
-        $rows.slice(1).each((_, row) => {
-          const $cells = $(row).find('td, th');
-          if ($cells.length === 0) return;
+      $rows.slice(1).each((_, row) => {
+        const $cells = $(row).find('td, th');
+        if ($cells.length === 0) return;
 
-          const rowData = {};
-          $cells.each((index, cell) => {
-            const $cell = $(cell);
-            const headerKey = headers[index] ? headers[index] : `Column${index + 1}`;
+        const rowData = {};
+        $cells.each((index, cell) => {
+          const $cell = $(cell);
+          const headerKey = headers[index] ? headers[index] : `Column${index + 1}`;
 
-            if (headerKey.toLowerCase() === 'winning numbers') {
-              const numbers = extractWinningNumbers($cell);
-              rowData['winningNumbers'] = numbers;
-              rowData['winningNumbersRaw'] = numbers.join(' ');
-            } else {
-              rowData[headerKey] = normalizeText($cell.text());
-            }
-          });
-
-          if (rowData['Draw Date']) {
-            records.push({
-              drawDate: rowData['Draw Date'],
-              winningNumbers: rowData['winningNumbers'] || []
-            });
+          if (headerKey.toLowerCase() === 'winning numbers') {
+            const numbers = extractWinningNumbers($cell);
+            rowData['winningNumbers'] = numbers;
+            rowData['winningNumbersRaw'] = numbers.join(' ');
+          } else {
+            rowData[headerKey] = normalizeText($cell.text());
           }
         });
-      }
+
+        if (rowData['Draw Date']) {
+          records.push({
+            drawDate: rowData['Draw Date'],
+            winningNumbers: rowData['winningNumbers'] || []
+          });
+        }
+      });
     }
 
     // Handle Pagination
