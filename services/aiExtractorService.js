@@ -18,6 +18,11 @@ export const processTextFile = async (fileBuffer) => {
     prompt: prompt,
     format: 'json',
     stream: false
+  }, {
+    headers: {
+      'Authorization': `Bearer ${process.env.OLLAMA_API_KEY}`,
+      'Content-Type': 'application/json'
+    }
   });
 
   const extractedData = JSON.parse(response.data.response);
