@@ -12,7 +12,6 @@ export const processTextFile = async (fileBuffer) => {
   { "drawDate": "YYYY-MM-DD", "winningNumbers": [number] }. 
   If no results found, return an empty array [].
   Text: ${textContent}`;
-
   const response = await axios.post(OLLAMA_URL, {
     model: MODEL_NAME,
     prompt: prompt,
