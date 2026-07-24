@@ -10,7 +10,11 @@ export const scrapePage = async (url = BASE_URL) => {
   console.log(`[Scraper] Scraping page ${url}...`);
 
   try {
-    const { data: html } = await axios.get(url);
+    const { data: html } = await axios.get(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+      }
+    });
     const $ = cheerio.load(html);
     const records = [];
 
@@ -53,7 +57,7 @@ export const scrapePage = async (url = BASE_URL) => {
     }
 
     // Handle Pagination
-    const nextButton = $("a.next, .pagination-next, a:has-text('Next'), a:has-text('›'), a:has-text('>')").first();
+    const nextButton = $("a.next, .pagination-next, a:contains('Next'), a:contains('›'), a:contains('>')").first();
     const nextUrl = nextButton.attr('href');
 
     return {
@@ -61,7 +65,7 @@ export const scrapePage = async (url = BASE_URL) => {
       nextUrl: nextUrl ? (nextUrl.startsWith('http') ? nextUrl : new URL(nextUrl, url).href) : null
     };
   } catch (err) {
-    console.error(`[Scraper] Exception during scrape of ${url}:`, err.message);
+    console.error(`[Scraper] Exception during scrape of ${url}:`, err.message || err);
     return { records: [], nextUrl: null };
   }
 };
