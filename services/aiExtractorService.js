@@ -3,24 +3,20 @@ import DrawResult from '../models/DrawResult.js';
 
 const MODEL_NAME = 'gemma4-31b';
 
-// Create a custom fetch that injects the headers
-const customFetch = (url, options) => {
-  options.headers = {
-    ...options.headers,
-    'Authorization': `Bearer ${process.env.OLLAMA_API_KEY}`,
-    'Content-Type': 'application/json'
-  };
-  return fetch(url, options);
-};
-
 const ollamaClient = new Ollama({
   host: process.env.OLLAMA_CLOUD_URL,
-  fetch: customFetch // Pass the custom fetch here
+  headers: {
+    'Authorization': `Bearer ${process.env.OLLAMA_API_KEY}`
+  }
 });
 
 export const processTextFile = async (fileBuffer) => {
   console.log('[AI] Processing request...');
   console.log('[AI] OLLAMA_CLOUD_URL:', process.env.OLLAMA_CLOUD_URL);
+  console.log('[AI] ollamaClient config:', {
+    host: ollamaClient.host,
+    // Note: Can't easily log headers due to security/structure
+  });
   const textContent = fileBuffer.toString('utf-8');
   
   const prompt = `Extract lottery results from the following text. 
