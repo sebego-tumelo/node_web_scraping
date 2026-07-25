@@ -11,6 +11,8 @@ const ollamaClient = new Ollama({
 });
 
 export const processTextFile = async (fileBuffer) => {
+  console.log('[AI] Processing request...');
+  console.log('[AI] OLLAMA_CLOUD_URL:', process.env.OLLAMA_CLOUD_URL);
   const textContent = fileBuffer.toString('utf-8');
   
   const prompt = `Extract lottery results from the following text. 
@@ -19,28 +21,33 @@ export const processTextFile = async (fileBuffer) => {
   If no results found, return an empty array [].
   Text: ${textContent}`;
   
-  const response = await ollamaClient.generate({
-    model: MODEL_NAME,
-    prompt: prompt,
-    format: 'json',
-    stream: false
-  });
+  try {
+    const response = await ollamaClient.generate({
+      model: MODEL_NAME,
+      prompt: prompt,
+      format: 'json',
+      stream: false
+    });
 
-  console.log('[AI] Raw response data:', JSON.stringify(response, null, 2));    
-  const extractedData = JSON.parse(response.response);
-  
-  // Bulk Upsert
-  const operations = extractedData.map((record) => ({
-    updateOne: {
-      filter: { drawDate: record.drawDate },
-      update: { $set: { ...record, updatedAt: new Date() } },
-      upsert: true
+    console.log('[AI] Raw response data:', JSON.stringify(response, null, 2));    
+    const extractedData = JSON.parse(response.response);
+    
+    // Bulk Upsert
+    const operations = extractedData.map((record) => ({
+      updateOne: {
+        filter: { drawDate: record.drawDate },
+        update: { $set: { ...record, updatedAt: new Date() } },
+        upsert: true
+      }
+    }));
+
+    if (operations.length > 0) {
+      await DrawResult.bulkWrite(operations);
     }
-  }));
-
-  if (operations.length > 0) {
-    await DrawResult.bulkWrite(operations);
+    
+    return extractedData;
+  } catch (error) {
+    console.error('[AI] Ollama generate error:', error);
+    throw error;
   }
-  
-  return extractedData;
 };
