@@ -14,3 +14,9 @@ This document captures key learnings and troubleshooting patterns identified dur
 *   **Endpoint Validation**: When receiving unexpected `HTML` responses or `405 Method Not Allowed` errors from API requests, the most likely cause is an incorrect base URL or endpoint.
     *   Examples like `ollama.com` are often public marketing domains. API requests must point to the specific API service host (e.g., `api.xyz.cloud`) provided by the provider's dashboard.
 *   **Debugging Response**: When an API request fails, log the raw response data (e.g., `console.log(response.data)`) to diagnose if you are hitting a landing page (HTML) or an error message instead of the expected JSON.
+
+## 3. Ollama SDK Integration
+- **Issue**: `fetch failed` / `ECONNREFUSED` when using `ollama` SDK.
+- **Root Cause**: The environment variable `OLLAMA_CLOUD_URL` was misconfigured (set to the website URL `https://ollama.com` instead of the API endpoint). This caused the SDK to ignore the configuration or fail, eventually triggering a fallback connection attempt to `localhost:11434`.
+- **Lesson**: When the `ollama` SDK fails to reach a host, it may default to a local connection attempt. Always verify the `OLLAMA_CLOUD_URL` in the environment configuration is a valid API endpoint.
+- **Debugging Tip**: When debugging SDK connection issues, verify the effective `host` being used and ensure it is not falling back to default values due to configuration rejection or connection failure.

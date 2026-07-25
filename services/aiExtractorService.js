@@ -1,16 +1,24 @@
 import { Ollama } from 'ollama';
 import DrawResult from '../models/DrawResult.js';
 
-const MODEL_NAME = 'gemma4-31b';
+const MODEL_NAME = 'gemma4:31b';
 
-const ollamaClient = new Ollama({
-  host: process.env.OLLAMA_CLOUD_URL,
-  headers: {
-    'Authorization': `Bearer ${process.env.OLLAMA_API_KEY}`
+let ollamaClient;
+function getOllamaClient() {
+  if (!ollamaClient) {
+    ollamaClient = new Ollama({
+      host: process.env.OLLAMA_CLOUD_URL,
+      headers: {
+        Authorization: `Bearer ${process.env.OLLAMA_API_KEY}`
+      }
+    });
   }
-});
+  return ollamaClient;
+}
 
 export const processTextFile = async (fileBuffer) => {
+  const ollamaClient = getOllamaClient();
+
   console.log('[AI] Processing request...');
   console.log('[AI] OLLAMA_CLOUD_URL:', process.env.OLLAMA_CLOUD_URL);
   console.log('[AI] ollamaClient config:', {
