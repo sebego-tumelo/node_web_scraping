@@ -13,6 +13,10 @@ const ollamaClient = new Ollama({
 export const processTextFile = async (fileBuffer) => {
   console.log('[AI] Processing request...');
   console.log('[AI] OLLAMA_CLOUD_URL:', process.env.OLLAMA_CLOUD_URL);
+  console.log('[AI] ollamaClient config:', {
+    host: ollamaClient.host,
+    // Note: Can't easily log headers due to security/structure
+  });
   const textContent = fileBuffer.toString('utf-8');
   
   const prompt = `Extract lottery results from the following text. 
@@ -47,7 +51,14 @@ export const processTextFile = async (fileBuffer) => {
     
     return extractedData;
   } catch (error) {
-    console.error('[AI] Ollama generate error:', error);
-    throw error;
+    console.error('[AI] Ollama generate error details:', {
+      message: error.message,
+      cause: error.cause,
+      stack: error.stack,
+    });
+    
+    // Enrich error message for the API response
+    const enhancedError = new Error(`AI Extraction failed: ${error.message}${error.cause ? ' - ' + error.cause.message : ''}`);
+    throw enhancedError;
   }
 };
