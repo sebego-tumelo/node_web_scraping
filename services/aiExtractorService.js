@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import DrawResult from '../models/DrawResult.js';
 import { formatToHumanDate } from '../utils/scraperHelpers.js';
 
-const MODEL_NAME = 'gemini-1.5-flash';
+const MODEL_NAME = 'gemini-3.6-flash';
 
 let genAI;
 let model;
