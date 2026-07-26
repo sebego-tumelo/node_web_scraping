@@ -60,7 +60,13 @@ export const processTextFile = async (fileBuffer) => {
     const operations = extractedData.map((record) => ({
       updateOne: {
         filter: { drawDate: record.drawDate },
-        update: { $set: { ...record, updatedAt: new Date() } },
+        update: { 
+          $set: { 
+            ...record, 
+            secondaryDrawDate: record.secondaryDrawDate || record.drawDate,
+            updatedAt: new Date() 
+          } 
+        },
         upsert: true
       }
     }));

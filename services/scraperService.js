@@ -53,8 +53,10 @@ export const scrapePage = async (url = BASE_URL) => {
         });
 
         if (rowData['Draw Date']) {
+          const isoDate = parseDateToISO(rowData['Draw Date']);
           records.push({
-            drawDate: parseDateToISO(rowData['Draw Date']),
+            drawDate: isoDate,
+            secondaryDrawDate: rowData['Draw Date'],
             winningNumbers: rowData['winningNumbers'] || []
           });
         }

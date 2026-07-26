@@ -19,37 +19,30 @@ async function migrateDates() {
     let errorCount = 0;
 
     for (const record of results) {
-      // If already ISO format, skip (assuming simple check for YYYY-MM-DD)
-      if (/^\d{4}-\d{2}-\d{2}$/.test(record.drawDate) && !record.secondaryDrawDate) {
-        // Technically this might be ISO already, maybe just skip or verify
-        console.log(`[Migration] Skipping ${record.drawDate} (already looks normalized)`);
+      // If already has secondaryDrawDate, skip
+      if (record.secondaryDrawDate) {
+        console.log(`[Migration] Skipping ${record.drawDate} (already has secondaryDrawDate)`);
         continue;
       }
 
       const originalDate = record.drawDate;
       const parsedDate = parseDateToISO(originalDate);
 
-      // If parsing didn't change it, and it doesn't look like ISO, we can't reliably normalize
-      if (originalDate === parsedDate && !/^\d{4}-\d{2}-\d{2}$/.test(parsedDate)) {
-        console.warn(`[Migration] Could not normalize date: ${originalDate}`);
-        errorCount++;
-        continue;
-      }
+      // Prepare updates
+      const updateData = {
+        drawDate: parsedDate,
+        secondaryDrawDate: originalDate,
+        updatedAt: new Date()
+      };
 
       try {
         // Update record
         await DrawResult.updateOne(
           { _id: record._id },
-          { 
-            $set: { 
-              drawDate: parsedDate,
-              secondaryDrawDate: originalDate,
-              updatedAt: new Date()
-            } 
-          }
+          { $set: updateData }
         );
         updatedCount++;
-        console.log(`[Migration] Normalized: ${originalDate} -> ${parsedDate}`);
+        console.log(`[Migration] Updated: ${originalDate} -> ${parsedDate} (secondary: ${originalDate})`);
       } catch (err) {
         console.error(`[Migration] Error updating ${record._id}:`, err.message);
         errorCount++;
