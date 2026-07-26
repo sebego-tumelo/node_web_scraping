@@ -1,27 +1,25 @@
-import { Ollama } from 'ollama';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import DrawResult from '../models/DrawResult.js';
 import { formatToHumanDate } from '../utils/scraperHelpers.js';
 
-const MODEL_NAME = 'gemma4:31b';
+const MODEL_NAME = 'gemini-1.5-flash';
 
-let ollamaClient;
-function getOllamaClient() {
-  console.log('ollamaClient status:', ollamaClient ? 'Initialized' : 'Not initialized');
-  if (!ollamaClient) {
-    ollamaClient = new Ollama({
-      host: process.env.OLLAMA_CLOUD_URL,
-      headers: {
-        Authorization: `Bearer ${process.env.OLLAMA_API_KEY}`
-      }
+let genAI;
+let model;
+
+function getGeminiModel() {
+  if (!genAI) {
+    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    model = genAI.getGenerativeModel({ 
+      model: MODEL_NAME,
+      generationConfig: { responseMimeType: "application/json" }
     });
   }
-  return ollamaClient;
+  return model;
 }
 
 export const processTextFile = async (fileBuffer) => {
-  const ollamaClient = getOllamaClient();
-
-  console.log('ollamaClient status after getOllamaClient call:', ollamaClient ? 'Initialized' : 'Not initialized');
+  const model = getGeminiModel();
   
   console.log('[AI] Pipeline: Received file buffer of size:', fileBuffer.length);
   
@@ -34,23 +32,14 @@ export const processTextFile = async (fileBuffer) => {
   If no results found, return an empty array [].
   Text: ${textContent}`;
   
-  console.log('[AI] Pipeline: Sending prompt to Ollama (model: ' + MODEL_NAME + ')...');
+  console.log('[AI] Pipeline: Sending prompt to Gemini (model: ' + MODEL_NAME + ')...');
   
   try {
-    const response = await ollamaClient.generate({
-      model: MODEL_NAME,
-      prompt: prompt,
-      format: 'json',
-      stream: false
-    });
-    console.log('[AI] Pipeline: Received response from Ollama.');
-    // Clean up potential markdown formatting in response
-    let rawContent = response.response.trim();
-    if (rawContent.startsWith('```json')) {
-      rawContent = rawContent.replace(/^```json\s*/, '').replace(/```\s*$/, '');
-    } else if (rawContent.startsWith('```')) {
-      rawContent = rawContent.replace(/^```\s*/, '').replace(/```\s*$/, '');
-    }
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const rawContent = response.text();
+    
+    console.log('[AI] Pipeline: Received response from Gemini.');
     
     const extractedData = JSON.parse(rawContent);
     console.log('[AI] Pipeline: Successfully parsed JSON. Extracted ' + extractedData.length + ' records.');
@@ -88,14 +77,13 @@ export const processTextFile = async (fileBuffer) => {
     
     return extractedData;
   } catch (error) {
-    console.error('[AI] Ollama generate error details:', {
+    console.error('[AI] Gemini generate error details:', {
       message: error.message,
-      cause: error.cause,
       stack: error.stack,
     });
     
     // Enrich error message for the API response
-    const enhancedError = new Error(`AI Extraction failed: ${error.message}${error.cause ? ' - ' + error.cause.message : ''}`);
+    const enhancedError = new Error(`AI Extraction failed: ${error.message}`);
     throw enhancedError;
   }
 };
