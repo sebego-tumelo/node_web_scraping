@@ -3,7 +3,7 @@ dotenv.config();
 
 import mongoose from 'mongoose';
 import DrawResult from '../models/DrawResult.js';
-import { parseDateToISO } from '../utils/scraperHelpers.js';
+import { parseDateToISO, formatToHumanDate } from '../utils/scraperHelpers.js';
 
 async function migrateDates() {
   console.log('[Migration] Starting date normalization...');
@@ -19,30 +19,25 @@ async function migrateDates() {
     let errorCount = 0;
 
     for (const record of results) {
-      // If already has secondaryDrawDate, skip
-      if (record.secondaryDrawDate) {
-        console.log(`[Migration] Skipping ${record.drawDate} (already has secondaryDrawDate)`);
+      // Check if secondaryDrawDate is in the desired format (Weekday DD Mon YYYY)
+      // Regex check: \w+ \d{2} \w{3} \d{4}
+      if (/^\w+ \d{2} \w{3} \d{4}$/.test(record.secondaryDrawDate)) {
+        console.log(`[Migration] Skipping ${record.drawDate} (already has formatted secondaryDrawDate)`);
         continue;
       }
 
-      const originalDate = record.drawDate;
-      const parsedDate = parseDateToISO(originalDate);
-
-      // Prepare updates
-      const updateData = {
-        drawDate: parsedDate,
-        secondaryDrawDate: originalDate,
-        updatedAt: new Date()
-      };
+      // If it exists but isn't formatted, or doesn't exist, we need to format it
+      const isoDate = record.drawDate; // Assuming drawDate is already normalized YYYY-MM-DD
+      const humanDate = formatToHumanDate(isoDate);
 
       try {
         // Update record
         await DrawResult.updateOne(
           { _id: record._id },
-          { $set: updateData }
+          { $set: { secondaryDrawDate: humanDate, updatedAt: new Date() } }
         );
         updatedCount++;
-        console.log(`[Migration] Updated: ${originalDate} -> ${parsedDate} (secondary: ${originalDate})`);
+        console.log(`[Migration] Updated ${record.drawDate}: secondaryDrawDate -> ${humanDate}`);
       } catch (err) {
         console.error(`[Migration] Error updating ${record._id}:`, err.message);
         errorCount++;
