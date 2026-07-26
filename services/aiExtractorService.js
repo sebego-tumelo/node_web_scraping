@@ -5,6 +5,7 @@ const MODEL_NAME = 'gemma4:31b';
 
 let ollamaClient;
 function getOllamaClient() {
+  console.log('ollamaClient status:', ollamaClient ? 'Initialized' : 'Not initialized');
   if (!ollamaClient) {
     ollamaClient = new Ollama({
       host: process.env.OLLAMA_CLOUD_URL,
@@ -19,6 +20,8 @@ function getOllamaClient() {
 export const processTextFile = async (fileBuffer) => {
   const ollamaClient = getOllamaClient();
 
+  console.log('ollamaClient status after getOllamaClient call:', ollamaClient ? 'Initialized' : 'Not initialized');
+  
   console.log('[AI] Processing request...');
   console.log('[AI] OLLAMA_CLOUD_URL:', process.env.OLLAMA_CLOUD_URL);
   console.log('[AI] ollamaClient config:', {
@@ -42,7 +45,16 @@ export const processTextFile = async (fileBuffer) => {
     });
 
     console.log('[AI] Raw response data:', JSON.stringify(response, null, 2));    
-    const extractedData = JSON.parse(response.response);
+    
+    // Clean up potential markdown formatting in response
+    let rawContent = response.response.trim();
+    if (rawContent.startsWith('```json')) {
+      rawContent = rawContent.replace(/^```json\s*/, '').replace(/```\s*$/, '');
+    } else if (rawContent.startsWith('```')) {
+      rawContent = rawContent.replace(/^```\s*/, '').replace(/```\s*$/, '');
+    }
+    
+    const extractedData = JSON.parse(rawContent);
     
     // Bulk Upsert
     const operations = extractedData.map((record) => ({

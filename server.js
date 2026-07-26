@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import cron from 'node-cron';
 import apiRoutes from './routes/api.js';
 import { scrapeDailyLotto } from './services/scraperService.js';
+import DrawResult from './models/DrawResult.js';
 
 const app = express();
 app.use(express.json());
@@ -24,9 +25,10 @@ try {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected to MongoDB Atlas');
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
   });
+  server.timeout = 300000; // 5 minutes
 
   // Run initial scrape on server launch
   const count = await DrawResult.countDocuments();
