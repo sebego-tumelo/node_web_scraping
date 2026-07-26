@@ -27,18 +27,25 @@ router.post('/scrape', async (req, res) => {
 
 // AI Data Extraction endpoint
 router.post('/upload', upload.single('lottoFile'), (req, res) => {
-  if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' });
+  console.log('[API] /upload received request.');
+  if (!req.file) {
+    console.log('[API] /upload error: No file uploaded.');
+    return res.status(400).json({ success: false, error: 'No file uploaded' });
+  }
+
+  console.log('[API] /upload file received, buffer size:', req.file.buffer.length);
 
   // Start processing in background without blocking the response
   processTextFile(req.file.buffer)
     .then((results) => {
-      console.log(`[API] AI processing completed. Processed ${results.length} records.`);
+      console.log(`[API] AI processing completed successfully. Processed ${results.length} records.`);
     })
     .catch((err) => {
       console.error(`[API] AI processing failed: ${err.message}`);
     });
 
   // Return immediate acknowledgment
+  console.log('[API] /upload returning 202 Accepted.');
   res.status(202).json({ success: true, message: 'File received. AI extraction process initiated in background.' });
 });
 

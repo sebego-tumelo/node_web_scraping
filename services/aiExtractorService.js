@@ -1,5 +1,6 @@
 import { Ollama } from 'ollama';
 import DrawResult from '../models/DrawResult.js';
+import { formatToHumanDate } from '../utils/scraperHelpers.js';
 
 const MODEL_NAME = 'gemma4:31b';
 
@@ -22,19 +23,18 @@ export const processTextFile = async (fileBuffer) => {
 
   console.log('ollamaClient status after getOllamaClient call:', ollamaClient ? 'Initialized' : 'Not initialized');
   
-  console.log('[AI] Processing request...');
-  console.log('[AI] OLLAMA_CLOUD_URL:', process.env.OLLAMA_CLOUD_URL);
-  console.log('[AI] ollamaClient config:', {
-    host: ollamaClient.host,
-    // Note: Can't easily log headers due to security/structure
-  });
+  console.log('[AI] Pipeline: Received file buffer of size:', fileBuffer.length);
+  
   const textContent = fileBuffer.toString('utf-8');
+  console.log('[AI] Pipeline: Extracted text content length:', textContent.length);
   
   const prompt = `Extract lottery results from the following text. 
   Output strictly a JSON array of objects adhering to this schema: 
   { "drawDate": "YYYY-MM-DD", "winningNumbers": [number] }. 
   If no results found, return an empty array [].
   Text: ${textContent}`;
+  
+  console.log('[AI] Pipeline: Sending prompt to Ollama (model: ' + MODEL_NAME + ')...');
   
   try {
     const response = await ollamaClient.generate({
@@ -43,9 +43,7 @@ export const processTextFile = async (fileBuffer) => {
       format: 'json',
       stream: false
     });
-
-    console.log('[AI] Raw response data:', JSON.stringify(response, null, 2));    
-    
+    console.log('[AI] Pipeline: Received response from Ollama.');
     // Clean up potential markdown formatting in response
     let rawContent = response.response.trim();
     if (rawContent.startsWith('```json')) {
@@ -55,24 +53,36 @@ export const processTextFile = async (fileBuffer) => {
     }
     
     const extractedData = JSON.parse(rawContent);
+    console.log('[AI] Pipeline: Successfully parsed JSON. Extracted ' + extractedData.length + ' records.');
     
     // Bulk Upsert
-    const operations = extractedData.map((record) => ({
-      updateOne: {
-        filter: { drawDate: record.drawDate },
-        update: { 
-          $set: { 
-            ...record, 
-            secondaryDrawDate: record.secondaryDrawDate || record.drawDate,
-            updatedAt: new Date() 
-          } 
-        },
-        upsert: true
-      }
-    }));
+    const operations = extractedData.map((record) => {
+      // Ensure we have properly formatted dates
+      const isoDate = record.drawDate; // Assuming AI returns YYYY-MM-DD
+      const humanDate = formatToHumanDate(isoDate);
+      
+      return {
+        updateOne: {
+          filter: { drawDate: isoDate },
+          update: { 
+            $set: { 
+              drawDate: isoDate,
+              secondaryDrawDate: humanDate,
+              winningNumbers: record.winningNumbers,
+              updatedAt: new Date() 
+            } 
+          },
+          upsert: true
+        }
+      };
+    });
 
     if (operations.length > 0) {
+      console.log('[AI] Pipeline: Starting DB bulkWrite...');
       await DrawResult.bulkWrite(operations);
+      console.log('[AI] Pipeline: DB bulkWrite completed.');
+    } else {
+        console.log('[AI] Pipeline: No records to save to DB.');
     }
     
     return extractedData;
