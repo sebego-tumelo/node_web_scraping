@@ -6,8 +6,17 @@ type: index
 
 This project is a Node.js web scraping API designed to fetch daily lotto results.
 
-## Components
+## Core Concepts
 
 - [Architecture](./architecture.md): High-level overview of the application design and data flow.
-- [Database Schema](./database-schema.md): Details of the MongoDB data structure.
+- [Database Schema](./database-schema.md): Details of the MongoDB data structure, including [Database Migrations](./database-migrations.md).
+- [Scraping Strategy](./scraping-strategy.md): Details on how data is fetched and processed.
+
+## Operations & Maintenance
+
+- [Performance Tuning](./performance.md): Configuration settings for API responsiveness.
+- [Debugging Notes](./debugging-notes.md): Troubleshooting patterns and common issues.
 - [Testing](./testing.md): Overview of the testing strategy for the scraper.
+
+## Project Context
+- [Goals](./goals.md): High-level project objectives.

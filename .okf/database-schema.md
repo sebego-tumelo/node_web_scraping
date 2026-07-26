@@ -8,13 +8,14 @@ The application uses MongoDB as its primary datastore, interacting via the `mong
 
 ## Collection: `DrawResult`
 
-The `DrawResult` model stores the parsed lottery data.
+The `DrawResult` model stores the parsed lottery data. See [Database Migrations](./database-migrations.md) for details on date formatting policies.
 
 ### Fields
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `drawDate` | `String` | Unique date identifier (Format: "YYYY-MM-DD"). |
+| `secondaryDrawDate` | `String` | Original human-readable format (Format: "Weekday DD Mon YYYY"). |
 | `winningNumbers` | `Array<Number>` | Parsed integer array of winning numbers. |
 | `updatedAt` | `Date` | Timestamp of the last record update. |
 

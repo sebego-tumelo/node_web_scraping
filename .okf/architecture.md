@@ -17,9 +17,9 @@ The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lotter
 
 - **Runtime**: Node.js (ES Modules)
 - **Framework**: Express.js
-- **Scraping**: Axios (HTTP requests) & Cheerio (DOM parsing) - *Chosen over Playwright to minimize resource usage for Render free tier deployment.*
+- **Scraping**: [Scraping Strategy](./scraping-strategy.md) using Axios (HTTP requests) & Cheerio (DOM parsing).
 - **AI Extraction**: An endpoint (`POST /api/upload`) accepts raw text files containing lotto results. The file is received, and the AI extraction process is triggered asynchronously in the background. The API immediately returns a 202 Accepted response. The Ollama SDK is used to interface with an AI model (Ollama Cloud) to parse unstructured text into the required JSON schema for database storage.
-- **Database**: MongoDB (via Mongoose ODM)
+- **Database**: [Database Schema](./database-schema.md) (MongoDB via Mongoose ODM).
 - **Scheduling**: `node-cron` for automated tasks
 
 ## High-Level Data Flow
