@@ -79,6 +79,7 @@ export const processTextFile = async (fileBuffer) => {
 
     if (operations.length > 0) {
       console.log('[AI] Pipeline: Starting DB bulkWrite...');
+    
       await DrawResult.bulkWrite(operations);
       console.log('[AI] Pipeline: DB bulkWrite completed.');
     } else {
