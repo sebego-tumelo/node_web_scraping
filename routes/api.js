@@ -7,6 +7,9 @@ import { processTextFile } from '../services/aiExtractorService.js';
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
+// In-memory store for background job statuses
+const jobStatuses = {};
+
 // Get all scraped lotto results
 router.get('/results', async (req, res) => {
   console.log('[API] Fetching all lotto results...');
@@ -33,20 +36,33 @@ router.post('/upload', upload.single('lottoFile'), (req, res) => {
     return res.status(400).json({ success: false, error: 'No file uploaded' });
   }
 
-  console.log('[API] /upload file received, buffer size:', req.file.buffer.length);
+  const jobId = Date.now().toString();
+  jobStatuses[jobId] = { status: 'processing' };
+  console.log(`[API] /upload file received. Job ID: ${jobId}`);
 
   // Start processing in background without blocking the response
   processTextFile(req.file.buffer)
     .then((results) => {
-      console.log(`[API] AI processing completed successfully. Processed ${results.length} records.`);
+      jobStatuses[jobId] = { status: 'completed', count: results.length };
+      console.log(`[API] AI processing completed successfully. Job ${jobId} processed ${results.length} records.`);
     })
     .catch((err) => {
-      console.error(`[API] AI processing failed: ${err.message}`);
+      jobStatuses[jobId] = { status: 'failed', error: err.message };
+      console.error(`[API] AI processing failed for job ${jobId}: ${err.message}`);
     });
 
-  // Return immediate acknowledgment
+  // Return immediate acknowledgment with Job ID
   console.log('[API] /upload returning 202 Accepted.');
-  res.status(202).json({ success: true, message: 'File received. AI extraction process initiated in background.' });
+  res.status(202).json({ success: true, jobId, message: 'File received. AI extraction process initiated in background.' });
+});
+
+// Check status of AI Data Extraction
+router.get('/upload/status/:jobId', (req, res) => {
+  const job = jobStatuses[req.params.jobId];
+  if (!job) {
+    return res.status(404).json({ success: false, message: 'Job not found' });
+  }
+  res.json({ success: true, ...job });
 });
 
 export default router;
