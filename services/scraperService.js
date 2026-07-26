@@ -2,7 +2,7 @@ import axios from 'axios';
 import { SCRAPER_CONFIG } from '../config/scraperConfig.js';
 import * as cheerio from 'cheerio';
 import DrawResult from '../models/DrawResult.js';
-import { normalizeText, extractWinningNumbers } from '../utils/scraperHelpers.js';
+import { normalizeText, extractWinningNumbers, parseDateToISO } from '../utils/scraperHelpers.js';
 
 const BASE_URL = 'https://nextdrawlogic.com/results/daily-lotto/history/';
 const MAX_PAGES = 1;
@@ -54,7 +54,7 @@ export const scrapePage = async (url = BASE_URL) => {
 
         if (rowData['Draw Date']) {
           records.push({
-            drawDate: rowData['Draw Date'],
+            drawDate: parseDateToISO(rowData['Draw Date']),
             winningNumbers: rowData['winningNumbers'] || []
           });
         }

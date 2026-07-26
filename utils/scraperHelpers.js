@@ -12,3 +12,12 @@ export const extractWinningNumbers = ($cell) => {
   const matches = text.match(/\d+/g);
   return matches ? matches.map(Number) : [];
 };
+
+export const parseDateToISO = (dateStr) => {
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) {
+    console.warn(`[Scraper] Could not parse date: ${dateStr}`);
+    return dateStr; // Fallback to original
+  }
+  return date.toISOString().split('T')[0];
+};
