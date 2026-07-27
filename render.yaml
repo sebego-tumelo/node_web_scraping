@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: daily-lotto-scraper-api
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URI
+        sync: false # Should be set via Render Dashboard
+      - key: PORT
+        value: 3000
