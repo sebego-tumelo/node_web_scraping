@@ -1,3 +1,4 @@
+import { setHasNewUpdate } from './updateNotificationService.js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import DrawResult from '../models/DrawResult.js';
 import { formatToHumanDate } from '../utils/scraperHelpers.js';
@@ -69,8 +70,11 @@ export const processTextFile = async (fileBuffer) => {
     if (operations.length > 0) {
       console.log('[AI] Pipeline: Starting DB bulkWrite...');
     
-      await DrawResult.bulkWrite(operations);
-      console.log('[AI] Pipeline: DB bulkWrite completed.');
+      const result = await DrawResult.bulkWrite(operations);
+      console.log('[AI] Pipeline: DB bulkWrite completed. Upserted ' + result.upsertedCount + ' records.');
+      if (result.upsertedCount > 0) {
+        setHasNewUpdate(true);
+      }
     } else {
         console.log('[AI] Pipeline: No records to save to DB.');
     }

@@ -1,3 +1,4 @@
+import { getHasNewUpdate, setHasNewUpdate } from '../services/updateNotificationService.js';
 import express from 'express';
 import multer from 'multer';
 import DrawResult from '../models/DrawResult.js';
@@ -63,6 +64,17 @@ router.get('/upload/status/:jobId', (req, res) => {
     return res.status(404).json({ success: false, message: 'Job not found' });
   }
   res.json({ success: true, ...job });
+});
+
+// Check for new updates
+router.get('/newupdate', (req, res) => {
+  const hasUpdate = getHasNewUpdate();
+  if (hasUpdate) {
+    setHasNewUpdate(false); // Consume the update notification
+    res.json({ success: true, hasNewUpdate: true, message: 'New update available!' });
+  } else {
+    res.json({ success: true, hasNewUpdate: false, message: 'No new updates.' });
+  }
 });
 
 export default router;

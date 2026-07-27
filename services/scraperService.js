@@ -1,3 +1,4 @@
+import { setHasNewUpdate } from './updateNotificationService.js';
 import axios from 'axios';
 import { SCRAPER_CONFIG } from '../config/scraperConfig.js';
 import * as cheerio from 'cheerio';
@@ -88,8 +89,11 @@ export const storeRecords = async (records) => {
       }
     }));
 
-    await DrawResult.bulkWrite(operations);
-    console.log(`[MongoDB] Operation complete. Upserted ${records.length} records.`);
+    const result = await DrawResult.bulkWrite(operations);
+    console.log(`[MongoDB] Operation complete. Upserted ${result.upsertedCount} records.`);
+    if (result.upsertedCount > 0) {
+      setHasNewUpdate(true);
+    }
   } else {
     console.log('[Scraper] No records extracted to store.');
   }
