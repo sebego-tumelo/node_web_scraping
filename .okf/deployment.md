@@ -4,7 +4,7 @@ type: deployment
 
 # Deployment Guide: Render
 
-This project is configured to be deployed on [Render](https://render.com).
+This project is configured to be deployed on [Render](https://render.com) as the `result-collector` service.
 
 ## Prerequisites
 
