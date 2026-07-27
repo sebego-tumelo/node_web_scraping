@@ -2,9 +2,9 @@
 type: API
 ---
 
-# API Interaction Guide (result-collector)
+# API Interaction Guide (node_web_scraping)
 
-This document defines the interface for interacting with the `result-collector` API.
+This document defines the interface for interacting with the `node_web_scraping` API.
 
 ## Base URL
 The API is served at `/api`.

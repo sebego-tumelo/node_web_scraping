@@ -1,5 +1,5 @@
 {
-  "name": "daily-lotto-scraper-api",
+  "name": "node_web_scraping",
   "version": "1.0.0",
   "type": "module",
   "main": "server.js",

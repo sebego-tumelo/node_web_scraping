@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: result-collector
+    name: node_web_scraping
     env: node
     buildCommand: npm install
     startCommand: npm start
