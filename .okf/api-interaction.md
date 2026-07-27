@@ -2,9 +2,9 @@
 type: API
 ---
 
-# API Interaction Guide
+# API Interaction Guide (result-collector)
 
-This document defines the interface for interacting with the Lottery Data API.
+This document defines the interface for interacting with the `result-collector` API.
 
 ## Base URL
 The API is served at `/api`.
