@@ -2,25 +2,20 @@
 type: concept
 ---
 
-# Scraping Strategy: Configuration-Driven Selectors
+# Scraping Strategy
 
-To ensure maintainability and resilience against changes in the target website's HTML structure, we utilize a **Configuration-Driven Selector Strategy**.
+The application employs a dynamic scraping strategy designed to maintain database currency efficiently.
 
-## Overview
-Instead of hardcoding CSS selectors directly into the scraper service logic, we maintain them in a central configuration file. This allows for quick updates if the website's layout changes and provides a clear place to manage target elements.
+## Scraping Modes
 
-## File: `config/scraperConfig.js`
-This file exports an object containing all selectors used by the scraper.
-Example:
-```javascript
-export const SCRAPER_CONFIG = {
-  selectors: {
-    dailyLottoTable: '[aria-label="Daily Lotto results table"]',
-  }
-};
-```
+- **Full Scrape**: Fetches all available historical data. Typically performed when the database is empty.
+- **Smart Incremental Scrape**: Fetches only new data.
 
-## Resilience and Defensive Coding
-When implementing scraping logic using these selectors, we follow these practices:
-1.  **Validation**: Before attempting to traverse the DOM, we explicitly check if the element defined by the selector exists.
-2.  **Error Handling**: If the selector fails (e.g., the element is not found), we log a clear warning and fail gracefully, rather than allowing the application to attempt to scrape incorrect or non-existent data.
+## Smart Incremental Logic
+
+The `scrapeDailyLotto` function implements an intelligent incremental scraping mechanism:
+
+1.  **Cutoff Determination**: It queries the database for the most recent `drawDate`.
+2.  **Dynamic Pagination**: Instead of a fixed number of pages, it traverses the website pagination links while comparing the `drawDate` of each record against the latest known date in the database.
+3.  **Smart Termination**: It stops scraping immediately upon encountering a record that is already present in the database, ensuring network requests are minimized while guaranteeing data integrity.
+4.  **Automatic Backfill**: If the database is empty, the scraper automatically performs a full scrape to populate the data.

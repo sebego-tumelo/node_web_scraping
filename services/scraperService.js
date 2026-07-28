@@ -102,19 +102,47 @@ export const storeRecords = async (records) => {
 export const scrapeDailyLotto = async (isFullScrape = false) => {
   console.log(`[Scraper] Starting scraper (fullScrape: ${isFullScrape})...`);
 
-  let currentUrl = BASE_URL;
-  const maxPages = isFullScrape ? MAX_PAGES : 1;
-  const allRecords = [];
-
-  for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
-    const { records, nextUrl } = await scrapePage(currentUrl);
-    allRecords.push(...records);
-
-    if (nextUrl && pageNum < MAX_PAGES) {
-      currentUrl = nextUrl;
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Respectful delay
+  // 1. Determine cutoff date
+  let latestDate = new Date(0);
+  if (!isFullScrape) {
+    const latestResult = await DrawResult.findOne().sort({ drawDate: -1 });
+    if (latestResult) {
+      latestDate = new Date(latestResult.drawDate);
+      console.log(`[Scraper] Found latest record in DB from: ${latestDate.toISOString()}`);
     } else {
-      console.log('[Scraper] No more pages or reached limit.');
+      console.log('[Scraper] No existing records found in DB. Performing full scrape.');
+      isFullScrape = true; // Auto-upgrade to full scrape if DB is empty
+    }
+  }
+
+  let currentUrl = BASE_URL;
+  const allRecords = [];
+  let pageNum = 0;
+
+  // 2. Dynamic loop
+  while (currentUrl && pageNum < MAX_PAGES) {
+    pageNum++;
+    const { records, nextUrl } = await scrapePage(currentUrl);
+
+    // 3. Filter and check for old records
+    const newRecords = records.filter(record => new Date(record.drawDate) > latestDate);
+    const hasOldRecords = records.some(record => new Date(record.drawDate) <= latestDate);
+
+    if (newRecords.length > 0) {
+      allRecords.push(...newRecords);
+    }
+
+    // 4. Smart Termination
+    if (!isFullScrape && hasOldRecords) {
+      console.log('[Scraper] Encountered existing records. Stopping pagination.');
+      break;
+    }
+
+    if (nextUrl) {
+      currentUrl = nextUrl;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } else {
+      console.log('[Scraper] No more pages.');
       break;
     }
   }
