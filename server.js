@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
+import cors from 'cors';
 import mongoose from 'mongoose';
 import cron from 'node-cron';
 import apiRoutes from './routes/api.js';
@@ -12,15 +13,18 @@ const app = express();
 app.use(express.json());
 
 // CORS Configuration
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "https://effective-guacamole-q6w74jrvpv72xvw9-5173.app.github.dev");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
+const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : [];
+app.use(cors({
+  origin: (origin, callback) => {
+    // allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
   }
-  next();
-});
+}));
 
 // -------------------------------------------------------------
 // 1. API Endpoints
