@@ -17,6 +17,7 @@ This project is a Node.js web scraping API designed to fetch daily lotto results
 ## Operations & Maintenance
 
 - [Performance Tuning](./performance.md): Configuration settings for API responsiveness.
+- [CORS Configuration](./cors.md): CORS settings for the API.
 - [Debugging Notes](./debugging-notes.md): Troubleshooting patterns and common issues.
 - [Testing](./testing.md): Overview of the testing strategy for the scraper.
 

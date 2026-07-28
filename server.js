@@ -11,6 +11,17 @@ import DrawResult from './models/DrawResult.js';
 const app = express();
 app.use(express.json());
 
+// CORS Configuration
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "https://effective-guacamole-q6w74jrvpv72xvw9-5173.app.github.dev");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 // -------------------------------------------------------------
 // 1. API Endpoints
 // -------------------------------------------------------------
