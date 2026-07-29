@@ -24,9 +24,21 @@ router.get('/results', async (req, res) => {
 
 // Manual scrape trigger
 router.post('/scrape', async (req, res) => {
+  const jobId = Date.now().toString();
+  jobStatuses[jobId] = { status: 'processing', type: 'scrape' };
+
   // Fire asynchronously without blocking response
-  scrapeDailyLotto(false);
-  res.json({ success: true, message: 'Scrape process initiated in background.' });
+  scrapeDailyLotto({ isFullScrape: false })
+    .then(() => {
+      jobStatuses[jobId] = { status: 'completed', type: 'scrape' };
+      console.log(`[API] Scrape job ${jobId} completed successfully.`);
+    })
+    .catch((err) => {
+      jobStatuses[jobId] = { status: 'failed', type: 'scrape', error: err.message };
+      console.error(`[API] Scrape job ${jobId} failed: ${err.message}`);
+    });
+
+  res.status(202).json({ success: true, jobId, message: 'Scrape process initiated in background.' });
 });
 
 // AI Data Extraction endpoint
@@ -38,17 +50,17 @@ router.post('/upload', upload.single('lottoFile'), (req, res) => {
   }
 
   const jobId = Date.now().toString();
-  jobStatuses[jobId] = { status: 'processing' };
+  jobStatuses[jobId] = { status: 'processing', type: 'ai' };
   console.log(`[API] /upload file received. Job ID: ${jobId}`);
 
   // Start processing in background without blocking the response
   processTextFile(req.file.buffer)
     .then((results) => {
-      jobStatuses[jobId] = { status: 'completed', count: results.length };
+      jobStatuses[jobId] = { status: 'completed', type: 'ai', count: results.length };
       console.log(`[API] AI processing completed successfully. Job ${jobId} processed ${results.length} records.`);
     })
     .catch((err) => {
-      jobStatuses[jobId] = { status: 'failed', error: err.message };
+      jobStatuses[jobId] = { status: 'failed', type: 'ai', error: err.message };
       console.error(`[API] AI processing failed for job ${jobId}: ${err.message}`);
     });
 
@@ -57,8 +69,8 @@ router.post('/upload', upload.single('lottoFile'), (req, res) => {
   res.status(202).json({ success: true, jobId, message: 'File received. AI extraction process initiated in background.' });
 });
 
-// Check status of AI Data Extraction
-router.get('/upload/status/:jobId', (req, res) => {
+// Check status of Scrape or AI Data Extraction
+router.get('/status/:jobId', (req, res) => {
   const job = jobStatuses[req.params.jobId];
   if (!job) {
     return res.status(404).json({ success: false, message: 'Job not found' });
