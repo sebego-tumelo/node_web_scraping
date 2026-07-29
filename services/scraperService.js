@@ -99,12 +99,19 @@ export const storeRecords = async (records) => {
   }
 };
 
-export const scrapeDailyLotto = async (isFullScrape = false) => {
-  console.log(`[Scraper] Starting scraper (fullScrape: ${isFullScrape})...`);
+export const scrapeDailyLotto = async (options = {}) => {
+  const { isFullScrape = false, isGapFill = false } = typeof options === 'boolean' ? { isFullScrape: options } : options;
+  console.log(`[Scraper] Starting scraper (fullScrape: ${isFullScrape}, gapFill: ${isGapFill})...`);
 
-  // 1. Determine cutoff date
+  // 1. Determine cutoff date or existing dates
   let latestDate = new Date(0);
-  if (!isFullScrape) {
+  let existingDatesSet;
+
+  if (isGapFill) {
+    const allRecords = await DrawResult.find({}, { drawDate: 1 });
+    existingDatesSet = new Set(allRecords.map(r => r.drawDate));
+    console.log(`[Scraper] Gap-Fill mode: Loaded ${existingDatesSet.size} existing dates.`);
+  } else if (!isFullScrape) {
     const latestResult = await DrawResult.findOne().sort({ drawDate: -1 });
     if (latestResult) {
       latestDate = new Date(latestResult.drawDate);
@@ -124,16 +131,27 @@ export const scrapeDailyLotto = async (isFullScrape = false) => {
     pageNum++;
     const { records, nextUrl } = await scrapePage(currentUrl);
 
-    // 3. Filter and check for old records
-    const newRecords = records.filter(record => new Date(record.drawDate) > latestDate);
-    const hasOldRecords = records.some(record => new Date(record.drawDate) <= latestDate);
+    // 3. Filter records
+    let newRecords;
+    if (isGapFill) {
+      // In gap-fill, only keep records not in DB
+      newRecords = records.filter(record => !existingDatesSet.has(record.drawDate));
+    } else {
+      // In normal/incremental, keep records newer than latestDate
+      newRecords = records.filter(record => new Date(record.drawDate) > latestDate);
+    }
+
+    const hasOldRecords = records.some(record => isGapFill 
+      ? existingDatesSet.has(record.drawDate) 
+      : new Date(record.drawDate) <= latestDate);
 
     if (newRecords.length > 0) {
       allRecords.push(...newRecords);
     }
 
     // 4. Smart Termination
-    if (!isFullScrape && hasOldRecords) {
+    // Only terminate early in incremental mode (not full or gap-fill)
+    if (!isFullScrape && !isGapFill && hasOldRecords) {
       console.log('[Scraper] Encountered existing records. Stopping pagination.');
       break;
     }

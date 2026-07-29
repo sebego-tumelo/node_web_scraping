@@ -10,6 +10,7 @@ The application employs a dynamic scraping strategy designed to maintain databas
 
 - **Full Scrape**: Fetches all available historical data. Typically performed when the database is empty.
 - **Smart Incremental Scrape**: Fetches only new data.
+- **Gap-Fill Scrape**: Scans all available historical pages, comparing every record against the full set of dates currently in the database, inserting only those missing.
 
 ## Smart Incremental Logic
 
