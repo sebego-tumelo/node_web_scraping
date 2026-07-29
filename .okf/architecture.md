@@ -26,7 +26,7 @@ The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lotter
 
 1.  **Ingestion (Scraping)**:
     - Triggered on server startup (Full scrape if database is empty, otherwise incremental) and daily via cron (incremental).
-    - Can be triggered manually via POST `/api/scrape` (incremental by default).
+    - Can be triggered manually via POST `/api/scrape` (initiates an asynchronous scraping process and returns a `jobId`).
     - Uses Axios for HTTP requests and Cheerio for DOM parsing.
     - Navigates to `https://nextdrawlogic.com/results/daily-lotto/history/`.
     - Parses tables using Cheerio.
@@ -35,5 +35,6 @@ The `daily-lotto-scraper-api` is a Node.js-based application that scrapes lotter
     - Data is bulk-upserted into MongoDB using `DrawResult.bulkWrite()`. The `drawDate` is used as a unique key for upsert operations.
 3.  **API**:
     - GET `/api/results`: Retrieves all results, sorted by `drawDate` descending.
-    - POST `/api/scrape`: Initiates an asynchronous scraping process.
-    - POST `/api/upload`: Receives a file and initiates an asynchronous AI extraction process, returning immediately.
+    - POST `/api/scrape`: Initiates an asynchronous scraping process, returns a `jobId`.
+    - POST `/api/upload`: Receives a file and initiates an asynchronous AI extraction process, returning a `jobId`.
+    - GET `/api/status/:jobId`: Retrieves the status of a specific job (scrape or AI extraction).
