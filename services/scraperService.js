@@ -33,7 +33,7 @@ export const fetchDrawDetails = async (url) => {
             matches: normalizeText($($cells[1]).text()),
             winners: parseInt(normalizeText($($cells[2]).text()).replace(/,/g, ''), 10) || 0,
             prize: {
-              amount: parseFloat(normalizeText($($cells[3]).text()).replace(/[^0-9.]/g, '')),
+              amount: parseFloat(normalizeText($($cells[3]).text()).replace(/[^0-9.]/g, '')) || 0,
               currency: 'ZAR'
             }
           });
