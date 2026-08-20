@@ -20,8 +20,9 @@ export const fetchDrawDetails = async (url) => {
     const prizeDivisions = [];
     
     // Attempt to find the "Prize Divisions" table
-    const $header = $('h2:contains("Prize Divisions"), h3:contains("Prize Divisions")');
-    const $table = $header.nextAll('table').first();
+    const $table = $('#payouts table').length > 0 
+      ? $('#payouts table').first() 
+      : $('h2:contains("Prize Divisions"), h3:contains("Prize Divisions")').nextAll('table').first();
     
     if ($table.length > 0) {
       $table.find('tr').slice(1).each((_, row) => {
