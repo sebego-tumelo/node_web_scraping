@@ -8,6 +8,44 @@ import { normalizeText, extractWinningNumbers, parseDateToISO } from '../utils/s
 const BASE_URL = 'https://nextdrawlogic.com/results/daily-lotto/history/';
 const MAX_PAGES = 31;
 
+export const fetchDrawDetails = async (url) => {
+  console.log(`[Scraper] Fetching details from: ${url}`);
+  try {
+    const { data: html } = await axios.get(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+      }
+    });
+    const $ = cheerio.load(html);
+    const prizeDivisions = [];
+    
+    // Attempt to find the "Prize Divisions" table
+    const $table = $('h2:contains("Prize Divisions"), h3:contains("Prize Divisions")').next('table');
+    
+    if ($table.length > 0) {
+      $table.find('tr').slice(1).each((_, row) => {
+        const $cells = $(row).find('td');
+        if ($cells.length >= 4) {
+          prizeDivisions.push({
+            division: normalizeText($($cells[0]).text()),
+            matches: normalizeText($($cells[1]).text()),
+            winners: parseInt(normalizeText($($cells[2]).text()).replace(/,/g, ''), 10) || 0,
+            prize: {
+              amount: parseFloat(normalizeText($($cells[3]).text()).replace(/[^0-9.]/g, '')),
+              currency: 'ZAR'
+            }
+          });
+        }
+      });
+    }
+    
+    return prizeDivisions;
+  } catch (err) {
+    console.error(`[Scraper] Error fetching details for ${url}:`, err.message || err);
+    return [];
+  }
+};
+
 export const scrapePage = async (url = BASE_URL) => {
   console.log(`[Scraper] Scraping page ${url}...`);
 
@@ -53,12 +91,26 @@ export const scrapePage = async (url = BASE_URL) => {
           }
         });
 
+        const $link = $(row).find('a');
+        const detailUrl = $link.length > 0 ? $link.attr('href') : null;
+
         if (rowData['Draw Date']) {
           const isoDate = parseDateToISO(rowData['Draw Date']);
+          
+          // Fetch details if we have a URL
+          let prizeDivisions = [];
+          if (detailUrl) {
+            const absoluteDetailUrl = detailUrl.startsWith('http') ? detailUrl : new URL(detailUrl, url).href;
+            prizeDivisions = await fetchDrawDetails(absoluteDetailUrl);
+            // Rate limit
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+
           records.push({
             drawDate: isoDate,
             secondaryDrawDate: rowData['Draw Date'],
-            winningNumbers: rowData['winningNumbers'] || []
+            winningNumbers: rowData['winningNumbers'] || [],
+            prizeDivisions
           });
         }
       });

@@ -17,6 +17,7 @@ The `DrawResult` model stores the parsed lottery data. See [Database Migrations]
 | `drawDate` | `String` | Unique date identifier (Format: "YYYY-MM-DD"). |
 | `secondaryDrawDate` | `String` | Original human-readable format (Format: "Weekday DD Mon YYYY"). |
 | `winningNumbers` | `Array<Number>` | Parsed integer array of winning numbers. |
+| `prizeDivisions` | `Array<Object>` | Payout details including `division`, `matches`, `winners`, `prize.amount`, `prize.currency`. |
 | `updatedAt` | `Date` | Timestamp of the last record update. |
 
 ### Indexing
