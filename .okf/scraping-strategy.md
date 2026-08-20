@@ -19,4 +19,9 @@ The `scrapeDailyLotto` function implements an intelligent incremental scraping m
 1.  **Cutoff Determination**: It queries the database for the most recent `drawDate`.
 2.  **Dynamic Pagination**: Instead of a fixed number of pages, it traverses the website pagination links while comparing the `drawDate` of each record against the latest known date in the database.
 3.  **Smart Termination**: It stops scraping immediately upon encountering a record that is already present in the database, ensuring network requests are minimized while guaranteeing data integrity.
-4.  **Automatic Backfill**: If the database is empty, the scraper automatically performs a full scrape to populate the data.
+## Multi-Step Scraping
+
+For each draw found during pagination, the scraper performs a secondary HTTP request to the individual draw's detail page. This allows for the enrichment of records with:
+- **Prize Divisions & Payouts**: Detailed breakdown of winners and prizes per division.
+
+To ensure responsible scraping, a rate-limiting delay is implemented between these secondary requests.
