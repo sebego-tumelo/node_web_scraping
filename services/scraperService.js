@@ -20,7 +20,8 @@ export const fetchDrawDetails = async (url) => {
     const prizeDivisions = [];
     
     // Attempt to find the "Prize Divisions" table
-    const $table = $('h2:contains("Prize Divisions"), h3:contains("Prize Divisions")').next('table');
+    const $header = $('h2:contains("Prize Divisions"), h3:contains("Prize Divisions")');
+    const $table = $header.nextAll('table').first();
     
     if ($table.length > 0) {
       $table.find('tr').slice(1).each((_, row) => {
@@ -73,11 +74,9 @@ export const scrapePage = async (url = BASE_URL) => {
         headers.push(normalizeText($(cell).text()));
       });
 
-      const rows = $rows.slice(1).get();
-      for (const row of rows) {
-        const $row = $(row);
-        const $cells = $row.find('td, th');
-        if ($cells.length === 0) continue;
+      $rows.slice(1).each((_, row) => {
+        const $cells = $(row).find('td, th');
+        if ($cells.length === 0) return;
 
         const rowData = {};
         $cells.each((index, cell) => {
@@ -93,7 +92,7 @@ export const scrapePage = async (url = BASE_URL) => {
           }
         });
 
-        const $link = $row.find('a');
+        const $link = $(row).find('a');
         const detailUrl = $link.length > 0 ? $link.attr('href') : null;
 
         if (rowData['Draw Date']) {
@@ -115,7 +114,7 @@ export const scrapePage = async (url = BASE_URL) => {
             prizeDivisions
           });
         }
-      }
+      });
     }
 
     // Handle Pagination
