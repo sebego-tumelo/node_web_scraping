@@ -20,4 +20,12 @@ This document captures key learnings and troubleshooting patterns identified dur
 - **Root Cause**: The environment variable `OLLAMA_CLOUD_URL` was misconfigured (set to the website URL `https://ollama.com` instead of the API endpoint). This caused the SDK to ignore the configuration or fail, eventually triggering a fallback connection attempt to `localhost:11434`.
 - **Lesson**: When the `ollama` SDK fails to reach a host, it may default to a local connection attempt. Always verify the `OLLAMA_CLOUD_URL` in the environment configuration is a valid API endpoint.
 - **Debugging Tip**: When debugging SDK connection issues, verify the effective `host` being used and ensure it is not falling back to default values due to configuration rejection or connection failure.
-- **Best Practice (Lazy Initialization)**: To prevent ESM top-level import issues where environment variables might be accessed before `dotenv.config()` is fully processed, always implement lazy initialization for clients that depend on `process.env`. Create a factory function (e.g., `getClient()`) that initializes the client on the first request, ensuring it reads the current, loaded environment variables.
+## 4. Manual Data Correction
+* **Issue**: Sometimes, structural changes in the target website cause automatic scraping of secondary detail pages (like prize breakdowns) to fail, resulting in empty data.
+* **Troubleshooting**:
+    1.  Inspect the raw HTML of the failed detail page to confirm the target selector (e.g., `h2:contains("Prize Divisions")`) still matches.
+    2.  Use the `scripts/updateDrawDetails.js` utility to re-scrape and update specific records manually:
+        ```bash
+        node scripts/updateDrawDetails.js -f "https://nextdrawlogic.com/results/daily-lotto/YYYY-MM-DD/"
+        ```
+* **Lesson**: Always maintain a CLI utility for data repairs when the primary scraping pipeline might have partial failures.
