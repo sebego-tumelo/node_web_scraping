@@ -74,9 +74,11 @@ export const scrapePage = async (url = BASE_URL) => {
         headers.push(normalizeText($(cell).text()));
       });
 
-      $rows.slice(1).each((_, row) => {
-        const $cells = $(row).find('td, th');
-        if ($cells.length === 0) return;
+      const rows = $rows.slice(1).get();
+      const recordsPromises = rows.map(async (row) => {
+        const $row = $(row);
+        const $cells = $row.find('td, th');
+        if ($cells.length === 0) return null;
 
         const rowData = {};
         $cells.each((index, cell) => {
@@ -92,7 +94,7 @@ export const scrapePage = async (url = BASE_URL) => {
           }
         });
 
-        const $link = $(row).find('a');
+        const $link = $row.find('a');
         const detailUrl = $link.length > 0 ? $link.attr('href') : null;
 
         if (rowData['Draw Date']) {
@@ -107,14 +109,18 @@ export const scrapePage = async (url = BASE_URL) => {
             await new Promise(resolve => setTimeout(resolve, 500));
           }
 
-          records.push({
+          return {
             drawDate: isoDate,
             secondaryDrawDate: rowData['Draw Date'],
             winningNumbers: rowData['winningNumbers'] || [],
             prizeDivisions
-          });
+          };
         }
+        return null;
       });
+
+      const processedRecords = await Promise.all(recordsPromises);
+      records.push(...processedRecords.filter(r => r !== null));
     }
 
     // Handle Pagination
