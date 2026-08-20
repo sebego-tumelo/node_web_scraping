@@ -73,9 +73,11 @@ export const scrapePage = async (url = BASE_URL) => {
         headers.push(normalizeText($(cell).text()));
       });
 
-      $rows.slice(1).each((_, row) => {
-        const $cells = $(row).find('td, th');
-        if ($cells.length === 0) return;
+      const rows = $rows.slice(1).get();
+      for (const row of rows) {
+        const $row = $(row);
+        const $cells = $row.find('td, th');
+        if ($cells.length === 0) continue;
 
         const rowData = {};
         $cells.each((index, cell) => {
@@ -91,7 +93,7 @@ export const scrapePage = async (url = BASE_URL) => {
           }
         });
 
-        const $link = $(row).find('a');
+        const $link = $row.find('a');
         const detailUrl = $link.length > 0 ? $link.attr('href') : null;
 
         if (rowData['Draw Date']) {
@@ -113,7 +115,7 @@ export const scrapePage = async (url = BASE_URL) => {
             prizeDivisions
           });
         }
-      });
+      }
     }
 
     // Handle Pagination
