@@ -56,6 +56,15 @@ Checks if there are any new updates (new records added).
 - **Response**:
   - `200 OK`: `{ "success": true, "hasNewUpdate": boolean, "message": string }`
 
+### 6. Wake up
+Simple endpoint to check if the server is responsive.
+
+- **Method**: `GET`
+- **Path**: `/api/wakeup`
+- **Response**:
+  - `200 OK`: `{ "success": true, "msg": "Im awake" }`
+
 ## Notes
+
 - All POST endpoints (`/api/scrape`, `/api/upload`) run processes in the background to avoid blocking the response.
 - Use the `jobId` returned from these endpoints to poll for status using `/api/status/:jobId`.
