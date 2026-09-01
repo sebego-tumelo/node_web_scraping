@@ -89,4 +89,9 @@ router.get('/newupdate', (req, res) => {
   }
 });
 
+// Wake up endpoint
+router.get('/wakeup', (req, res) => {
+  res.json({ success: true, msg: 'Im awake' });
+});
+
 export default router;
